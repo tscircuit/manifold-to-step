@@ -32,6 +32,11 @@ interface MeshGeometry {
   color?: number[]
 }
 
+/** Snap near-zero floats to exactly 0 to avoid scientific notation in STEP output */
+function snapZero(v: number): number {
+  return Math.abs(v) < 1e-10 ? 0 : v
+}
+
 function meshToPolygons(mesh: Mesh): Array<{ vertices: [number, number, number][] }> {
   const stride = mesh.numProp
   const verts = mesh.vertProperties
@@ -44,9 +49,9 @@ function meshToPolygons(mesh: Mesh): Array<{ vertices: [number, number, number][
     const i2 = tris[i + 2]!
     polygons.push({
       vertices: [
-        [verts[i0 * stride]!, verts[i0 * stride + 1]!, verts[i0 * stride + 2]!],
-        [verts[i1 * stride]!, verts[i1 * stride + 1]!, verts[i1 * stride + 2]!],
-        [verts[i2 * stride]!, verts[i2 * stride + 1]!, verts[i2 * stride + 2]!],
+        [snapZero(verts[i0 * stride]!), snapZero(verts[i0 * stride + 1]!), snapZero(verts[i0 * stride + 2]!)],
+        [snapZero(verts[i1 * stride]!), snapZero(verts[i1 * stride + 1]!), snapZero(verts[i1 * stride + 2]!)],
+        [snapZero(verts[i2 * stride]!), snapZero(verts[i2 * stride + 1]!), snapZero(verts[i2 * stride + 2]!)],
       ],
     })
   }
