@@ -1,11 +1,19 @@
 import { test, expect } from "bun:test"
-import { jscadPlanner } from "jscad-planner"
-import { jscadToStep } from "../lib"
+import Module from "manifold-3d"
+import { manifoldToStep } from "../lib"
 
 test("subtract renders correctly", async () => {
-  const cube = jscadPlanner.primitives.cube({ size: 10 })
-  const sphere = jscadPlanner.primitives.sphere({ radius: 7, resolution: 16 })
-  const result = jscadPlanner.booleans.subtract(cube, sphere)
-  const stepData = jscadToStep(result)
+  const wasm = await Module()
+  wasm.setup()
+  const { Manifold } = wasm
+
+  const cube = Manifold.cube([10, 10, 10], true)
+  const sphere = Manifold.sphere(7, 16)
+  const result = cube.subtract(sphere)
+  const stepData = manifoldToStep(result)
+  cube.delete()
+  sphere.delete()
+  result.delete()
+
   await expect(stepData).toMatchStepSnapshot(import.meta.path, "subtract")
 }, 30000)

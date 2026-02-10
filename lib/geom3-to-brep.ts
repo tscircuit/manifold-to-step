@@ -21,47 +21,16 @@ import {
   dot,
   lengthSq,
   normalize,
-  applyTransform,
   vertexKey,
 } from "./vec-math.ts"
 
 interface Polygon {
-  vertices: Array<Vec3 | { pos?: number[]; position?: number[] } | number[]>
+  vertices: Vec3[]
 }
 
 interface Geom3 {
   polygons: Polygon[]
-  transforms?: number[]
   color?: number[]
-}
-
-function extractPosition(vertex: any): Vec3 {
-  if (Array.isArray(vertex) && vertex.length >= 3) {
-    return [
-      Number(vertex[0]) || 0,
-      Number(vertex[1]) || 0,
-      Number(vertex[2]) || 0,
-    ]
-  }
-  if (vertex?.pos && Array.isArray(vertex.pos) && vertex.pos.length >= 3) {
-    return [
-      Number(vertex.pos[0]) || 0,
-      Number(vertex.pos[1]) || 0,
-      Number(vertex.pos[2]) || 0,
-    ]
-  }
-  if (
-    vertex?.position &&
-    Array.isArray(vertex.position) &&
-    vertex.position.length >= 3
-  ) {
-    return [
-      Number(vertex.position[0]) || 0,
-      Number(vertex.position[1]) || 0,
-      Number(vertex.position[2]) || 0,
-    ]
-  }
-  return [0, 0, 0]
 }
 
 /**
@@ -196,15 +165,10 @@ export function geom3ToBrep(
     return { edgeRef, sameDirection }
   }
 
-  // Transform all polygon vertices
   let rawPolygons: Vec3[][] = []
   for (const polygon of geom.polygons) {
     if (!polygon?.vertices || polygon.vertices.length < 3) continue
-    const positions: Vec3[] = polygon.vertices.map((v) => {
-      const pos = extractPosition(v)
-      return applyTransform(pos, geom.transforms)
-    })
-    rawPolygons.push(positions)
+    rawPolygons.push(polygon.vertices)
   }
 
   // Split edges at T-junctions

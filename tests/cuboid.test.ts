@@ -1,9 +1,15 @@
 import { test, expect } from "bun:test"
-import { jscadPlanner } from "jscad-planner"
-import { jscadToStep } from "../lib"
+import Module from "manifold-3d"
+import { manifoldToStep } from "../lib"
 
 test("cuboid renders correctly", async () => {
-  const cuboid = jscadPlanner.primitives.cuboid({ size: [10, 5, 3] })
-  const stepData = jscadToStep(cuboid)
+  const wasm = await Module()
+  wasm.setup()
+  const { Manifold } = wasm
+
+  const cuboid = Manifold.cube([10, 5, 3], true)
+  const stepData = manifoldToStep(cuboid)
+  cuboid.delete()
+
   await expect(stepData).toMatchStepSnapshot(import.meta.path, "cuboid")
 }, 30000)

@@ -1,5 +1,5 @@
 {
-  "name": "jscad-to-step",
+  "name": "manifold-to-step",
   "version": "0.0.4",
   "module": "dist/index.js",
   "main": "dist/index.js",
@@ -21,19 +21,18 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.8",
-    "@jscad/modeling": "^2.12.6",
     "@types/bun": "latest",
-    "jscad-electronics": "^0.0.120",
     "looks-same": "^10.0.1",
+    "manifold-3d": "^3",
     "occt-import-js": "^0.0.23",
     "poppygl": "^0.0.17",
     "tsup": "^8.5.1"
   },
   "peerDependencies": {
+    "manifold-3d": "^3",
     "typescript": "^5"
   },
   "dependencies": {
-    "jscad-planner": "^0.0.14",
     "stepts": "^0.0.1"
   }
 }

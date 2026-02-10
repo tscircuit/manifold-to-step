@@ -1,12 +1,15 @@
 import { test, expect } from "bun:test"
-import { jscadPlanner } from "jscad-planner"
-import { jscadToStep } from "../lib"
+import Module from "manifold-3d"
+import { manifoldToStep } from "../lib"
 
 test("cylinder renders correctly", async () => {
-  const cylinder = jscadPlanner.primitives.cylinder({
-    radius: 5,
-    height: 10,
-  })
-  const stepData = jscadToStep(cylinder)
+  const wasm = await Module()
+  wasm.setup()
+  const { Manifold } = wasm
+
+  const cylinder = Manifold.cylinder(10, 5)
+  const stepData = manifoldToStep(cylinder)
+  cylinder.delete()
+
   await expect(stepData).toMatchStepSnapshot(import.meta.path, "cylinder")
 }, 30000)

@@ -1,8 +1,6 @@
 ## Overview
 
-This project converts jscad-planner objects into STEP files.
-
-You should look at the `./references/jscad-to-gltf` project for inspiration.
+This project converts manifold-3d objects into STEP files.
 
 ## Coding
 

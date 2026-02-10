@@ -1,6 +1,4 @@
-import jscad from "@jscad/modeling"
-import type { JscadOperation } from "jscad-planner"
-import { executeJscadOperations } from "jscad-planner"
+import type { Manifold, Mesh } from "manifold-3d"
 import {
   AdvancedBrepShapeRepresentation,
   ApplicationContext,
@@ -24,48 +22,63 @@ import {
 import { geom3ToBrep } from "./geom3-to-brep.ts"
 import { applyColorChain } from "./color.ts"
 
-interface Geom3Like {
-  polygons: Array<{ vertices: any[] }>
-  transforms?: number[]
+export interface ManifoldPart {
+  manifold: Manifold
   color?: number[]
 }
 
-interface RenderedModel {
-  geometries: Array<{ geom: Geom3Like; color?: number[] }>
+interface MeshGeometry {
+  polygons: Array<{ vertices: [number, number, number][] }>
+  color?: number[]
 }
 
-function isRenderedModel(input: any): input is RenderedModel {
-  return (
-    input &&
-    typeof input === "object" &&
-    Array.isArray(input.geometries) &&
-    input.geometries.length > 0 &&
-    input.geometries[0]?.geom?.polygons
-  )
-}
+function meshToPolygons(mesh: Mesh): Array<{ vertices: [number, number, number][] }> {
+  const stride = mesh.numProp
+  const verts = mesh.vertProperties
+  const tris = mesh.triVerts
+  const polygons: Array<{ vertices: [number, number, number][] }> = []
 
-function resolveGeometries(input: JscadOperation | RenderedModel): Geom3Like[] {
-  if (isRenderedModel(input)) {
-    return input.geometries.map((entry) => {
-      const geom = entry.geom
-      if (entry.color && Array.isArray(entry.color) && !geom.color) {
-        return { ...geom, color: entry.color }
-      }
-      return geom
+  for (let i = 0; i < tris.length; i += 3) {
+    const i0 = tris[i]!
+    const i1 = tris[i + 1]!
+    const i2 = tris[i + 2]!
+    polygons.push({
+      vertices: [
+        [verts[i0 * stride]!, verts[i0 * stride + 1]!, verts[i0 * stride + 2]!],
+        [verts[i1 * stride]!, verts[i1 * stride + 1]!, verts[i1 * stride + 2]!],
+        [verts[i2 * stride]!, verts[i2 * stride + 1]!, verts[i2 * stride + 2]!],
+      ],
     })
   }
 
-  const result = executeJscadOperations(jscad as any, input) as
-    | Geom3Like
-    | Geom3Like[]
-
-  return Array.isArray(result) ? result : [result]
+  return polygons
 }
 
-export function jscadToStep(operation: JscadOperation): string {
-  const repo = new Repository()
+function normalizeInput(
+  input: Manifold | ManifoldPart | ManifoldPart[],
+): ManifoldPart[] {
+  if (Array.isArray(input)) {
+    return input
+  }
+  if ("manifold" in input) {
+    return [input]
+  }
+  return [{ manifold: input }]
+}
 
-  const geometries = resolveGeometries(operation)
+export function manifoldToStep(
+  input: Manifold | ManifoldPart | ManifoldPart[],
+): string {
+  const repo = new Repository()
+  const parts = normalizeInput(input)
+
+  const geometries: MeshGeometry[] = parts.map((part) => {
+    const mesh = part.manifold.getMesh()
+    return {
+      polygons: meshToPolygons(mesh),
+      color: part.color,
+    }
+  })
 
   // Product structure
   const appContext = repo.add(
