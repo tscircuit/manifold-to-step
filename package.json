@@ -32,6 +32,10 @@
     "manifold-3d": "^3",
     "typescript": "^5"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tscircuit/manifold-to-step.git"
+  },
   "dependencies": {
     "stepts": "^0.0.1"
   }
