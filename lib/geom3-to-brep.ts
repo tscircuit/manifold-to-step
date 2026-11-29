@@ -210,13 +210,23 @@ export function geom3ToBrep(
 
     if (orientedEdges.length < 3) continue
 
-    // Compute face normal from first three unique vertices
     const v0 = uniquePositions[0]!
     const v1 = uniquePositions[1]!
-    const v2 = uniquePositions[2]!
     const ab = subtract(v1, v0)
-    const ac = subtract(v2, v0)
-    const normal = normalize(cross(ab, ac))
+    let normalX = 0
+    let normalY = 0
+    let normalZ = 0
+    for (let i = 0; i < uniquePositions.length; i++) {
+      const curr = uniquePositions[i]
+      const next = uniquePositions[(i + 1) % uniquePositions.length]
+      if (!curr || !next) continue
+      normalX += (curr[1] - next[1]) * (curr[2] + next[2])
+      normalY += (curr[2] - next[2]) * (curr[0] + next[0])
+      normalZ += (curr[0] - next[0]) * (curr[1] + next[1])
+    }
+    const rawNormal: Vec3 = [normalX, normalY, normalZ]
+    if (lengthSq(rawNormal) === 0) continue
+    const normal = normalize(rawNormal)
 
     // Create plane
     const planeOrigin = repo.add(new CartesianPoint("", v0[0], v0[1], v0[2]))
