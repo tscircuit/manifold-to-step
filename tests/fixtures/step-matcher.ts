@@ -112,10 +112,11 @@ async function toMatchStepSnapshot(
   const pngBuffer = await renderStepToPng(received)
 
   // Delegate to PNG matcher (reuse from png-matcher)
-  return await (expect(pngBuffer) as any).toMatchPngSnapshot(
+  const result = await (expect(pngBuffer) as any).toMatchPngSnapshot(
     testPath,
     snapshotName,
   )
+  return result ?? { pass: true, message: () => "" }
 }
 
 // Register the matcher globally

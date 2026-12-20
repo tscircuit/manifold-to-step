@@ -14,7 +14,7 @@ export const cross = (a: Vec3, b: Vec3): Vec3 => [
 
 export const normalize = (v: Vec3): Vec3 => {
   const length = Math.hypot(v[0], v[1], v[2])
-  if (!length) return [0, 0, 1]
+  if (!Number.isFinite(length) || length === 0) return [0, 0, 1]
   return [v[0] / length, v[1] / length, v[2] / length]
 }
 
@@ -26,7 +26,7 @@ export const applyTransform = (vector: Vec3, matrix?: number[]): Vec3 => {
   const ny = m[1]! * x + m[5]! * y + m[9]! * z + m[13]!
   const nz = m[2]! * x + m[6]! * y + m[10]! * z + m[14]!
   const w = m[3]! * x + m[7]! * y + m[11]! * z + m[15]!
-  if (w && w !== 1) {
+  if (Number.isFinite(w) && w !== 0 && w !== 1) {
     return [nx / w, ny / w, nz / w]
   }
   return [nx, ny, nz]

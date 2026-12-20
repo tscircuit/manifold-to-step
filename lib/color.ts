@@ -17,14 +17,21 @@ import {
  * Chain: ColourRgb → FillAreaStyleColour → FillAreaStyle → SurfaceStyleFillArea
  *        → SurfaceSideStyle → SurfaceStyleUsage → PresentationStyleAssignment → StyledItem
  */
+const normalizeChannel = (value: number | undefined): number => {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return 0.8
+  }
+  return Math.min(1, Math.max(0, value))
+}
+
 export function applyColorChain(
   repo: Repository,
   item: Ref<Entity>,
   color: number[],
 ): Ref<StyledItem> {
-  const r = color[0] ?? 0.8
-  const g = color[1] ?? 0.8
-  const b = color[2] ?? 0.8
+  const r = normalizeChannel(color[0])
+  const g = normalizeChannel(color[1])
+  const b = normalizeChannel(color[2])
 
   const colourRgb = repo.add(new ColourRgb("", r, g, b))
   const fillColour = repo.add(new FillAreaStyleColour("", colourRgb))

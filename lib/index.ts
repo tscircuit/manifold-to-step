@@ -37,22 +37,42 @@ function snapZero(v: number): number {
   return Math.abs(v) < 1e-10 ? 0 : v
 }
 
-function meshToPolygons(mesh: Mesh): Array<{ vertices: [number, number, number][] }> {
+function readFiniteVertex(
+  verts: Float32Array,
+  vertexIndex: number,
+  stride: number,
+): [number, number, number] | null {
+  const base = vertexIndex * stride
+  if (base < 0 || base + 2 >= verts.length) {
+    return null
+  }
+  const x = verts[base]!
+  const y = verts[base + 1]!
+  const z = verts[base + 2]!
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
+    return null
+  }
+  return [snapZero(x), snapZero(y), snapZero(z)]
+}
+
+function meshToPolygons(
+  mesh: Mesh,
+): Array<{ vertices: [number, number, number][] }> {
   const stride = mesh.numProp
+  if (!Number.isInteger(stride) || stride < 3) {
+    return []
+  }
   const verts = mesh.vertProperties
   const tris = mesh.triVerts
   const polygons: Array<{ vertices: [number, number, number][] }> = []
 
-  for (let i = 0; i < tris.length; i += 3) {
-    const i0 = tris[i]!
-    const i1 = tris[i + 1]!
-    const i2 = tris[i + 2]!
+  for (let i = 0; i + 2 < tris.length; i += 3) {
+    const v0 = readFiniteVertex(verts, tris[i]!, stride)
+    const v1 = readFiniteVertex(verts, tris[i + 1]!, stride)
+    const v2 = readFiniteVertex(verts, tris[i + 2]!, stride)
+    if (!v0 || !v1 || !v2) continue
     polygons.push({
-      vertices: [
-        [snapZero(verts[i0 * stride]!), snapZero(verts[i0 * stride + 1]!), snapZero(verts[i0 * stride + 2]!)],
-        [snapZero(verts[i1 * stride]!), snapZero(verts[i1 * stride + 1]!), snapZero(verts[i1 * stride + 2]!)],
-        [snapZero(verts[i2 * stride]!), snapZero(verts[i2 * stride + 1]!), snapZero(verts[i2 * stride + 2]!)],
-      ],
+      vertices: [v0, v1, v2],
     })
   }
 
